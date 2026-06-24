@@ -2479,6 +2479,23 @@ func (m *UI) Draw(scr uv.Screen, area uv.Rectangle) *tea.Cursor {
 	return nil
 }
 
+func defaultMouseMode() tea.MouseMode {
+	switch strings.ToLower(os.Getenv("CRUSH_MOUSE")) {
+	case "1", "true", "on", "cell", "cell-motion":
+		return tea.MouseModeCellMotion
+	case "all", "all-motion":
+		return tea.MouseModeAllMotion
+	case "0", "false", "off", "none":
+		return tea.MouseModeNone
+	}
+
+	if runtime.GOOS == "android" || os.Getenv("TERMUX_VERSION") != "" {
+		return tea.MouseModeNone
+	}
+
+	return tea.MouseModeCellMotion
+}
+
 // View renders the UI model's view.
 func (m *UI) View() tea.View {
 	var v tea.View
@@ -2486,7 +2503,7 @@ func (m *UI) View() tea.View {
 	if !m.isTransparent {
 		v.BackgroundColor = m.com.Styles.Background
 	}
-	v.MouseMode = tea.MouseModeCellMotion
+	v.MouseMode = defaultMouseMode()
 	v.ReportFocus = m.caps.ReportFocusEvents
 	v.WindowTitle = "crush " + home.Short(m.com.Workspace.WorkingDir())
 

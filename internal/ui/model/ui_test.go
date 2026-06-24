@@ -1,8 +1,10 @@
 package model
 
 import (
+	"runtime"
 	"testing"
 
+	tea "charm.land/bubbletea/v2"
 	"charm.land/catwalk/pkg/catwalk"
 	"github.com/charmbracelet/crush/internal/config"
 	"github.com/charmbracelet/crush/internal/csync"
@@ -10,6 +12,29 @@ import (
 	"github.com/charmbracelet/crush/internal/workspace"
 	"github.com/stretchr/testify/require"
 )
+
+func TestDefaultMouseMode(t *testing.T) {
+	t.Setenv("CRUSH_MOUSE", "")
+	t.Setenv("TERMUX_VERSION", "")
+
+	if runtime.GOOS == "android" {
+		require.Equal(t, tea.MouseModeNone, defaultMouseMode())
+	} else {
+		require.Equal(t, tea.MouseModeCellMotion, defaultMouseMode())
+	}
+
+	t.Setenv("TERMUX_VERSION", "0.118.3")
+	require.Equal(t, tea.MouseModeNone, defaultMouseMode())
+
+	t.Setenv("CRUSH_MOUSE", "cell")
+	require.Equal(t, tea.MouseModeCellMotion, defaultMouseMode())
+
+	t.Setenv("CRUSH_MOUSE", "all")
+	require.Equal(t, tea.MouseModeAllMotion, defaultMouseMode())
+
+	t.Setenv("CRUSH_MOUSE", "off")
+	require.Equal(t, tea.MouseModeNone, defaultMouseMode())
+}
 
 func TestCurrentModelSupportsImages(t *testing.T) {
 	t.Parallel()
